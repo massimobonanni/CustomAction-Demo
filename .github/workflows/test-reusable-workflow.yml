@@ -3,15 +3,14 @@ name: Test reusable workflow
 on: workflow_dispatch
 
 jobs:
-  test:
+  call-reusable-workflow:
+    uses: ./.github/workflows/reusable-workflow.yml
+    with:
+      dotnet-version: '9.0.x'
+
+  log-output:
     runs-on: ubuntu-latest
+    needs: call-reusable-workflow
     steps:
-    - name: Checkout repository
-      uses: actions/checkout@v4
-    - name: Call reusable workflow
-      id: call-reusable-workflow
-      uses: ./.github/workflows/reusable-workflow.yml
-      with:
-        dotnet-version: '9.0.x'
-    - name: Log reusable workflow output
-      run: echo ${{ steps.call-reusable-workflow.outputs.result }}
+      - name: Log reusable workflow output
+        run: echo ${{ needs.call-reusable-workflow.outputs.result }}
